@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public role and display identity for an authenticated ShopOne user. Role cannot be self-elevated.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin", "designer", "sales", "procurement", "warehouse", "finance", "support", "vendor"]
+        },
+        "vendorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "preferredStyle": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Isolated PII document containing email, phone, and shipping address. Owner or admin only.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 400 },
+        "city": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Customer-facing interior furniture, lighting, kitchen, bath, or decor catalog item. Never contains supplier cost or margin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["furniture", "kitchen", "bathroom", "lighting", "decor"] },
+        "archetype": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "priceInr": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "reorderLevel": { "type": "number" },
+        "warrantyMonths": { "type": "number" },
+        "deliveryDays": { "type": "number" },
+        "widthM": { "type": "number" },
+        "depthM": { "type": "number" },
+        "heightM": { "type": "number" },
+        "material": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "customizable": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sku", "name", "category", "archetype", "priceInr", "stockQty", "reorderLevel", "warrantyMonths", "deliveryDays", "available", "updatedAt"]
+    },
+    "VendorCost": {
+      "title": "VendorCost",
+      "description": "Confidential supplier pricing and internal margin record. Strictly forbidden to customers.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "supplierCostInr": { "type": "number" },
+        "marginPercent": { "type": "number" },
+        "leadTimeDays": { "type": "number" },
+        "moq": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "vendorId", "vendorName", "supplierCostInr", "marginPercent", "leadTimeDays", "updatedAt"]
+    },
+    "DesignProject": {
+      "title": "DesignProject",
+      "description": "Customer interior design project metadata, budget, style, and summary counts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "style": { "type": "string", "maxLength": 80 },
+        "budgetInr": { "type": "number" },
+        "committedInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "in_review", "approved", "in_execution", "completed"] },
+        "floorMaterial": { "type": "string", "maxLength": 60 },
+        "lightingMood": { "type": "string", "maxLength": 40 },
+        "units": { "type": "string", "enum": ["metric", "imperial"] },
+        "wallCount": { "type": "number" },
+        "itemCount": { "type": "number" },
+        "assignedDesignerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "budgetInr", "committedInr", "status", "units", "createdAt", "updatedAt"]
+    },
+    "ChatMessageRecord": {
+      "title": "ChatMessageRecord",
+      "description": "Persistent conversation message tied to a design project.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "maxLength": 8000 },
+        "actionHint": { "type": "string", "maxLength": 40 },
+        "proposalStatus": { "type": "string", "enum": ["pending", "applied", "discarded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "text", "createdAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Customer shopping cart and budget summary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "budgetInr": { "type": "number" },
+        "subtotalInr": { "type": "number" },
+        "itemCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "budgetInr", "subtotalInr", "itemCount", "updatedAt"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Customer quotation / BOQ estimate generated from a project or cart.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "quoteNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtotalInr": { "type": "number" },
+        "taxInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "lineCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "approved", "rejected", "expired"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "quoteNumber", "title", "subtotalInr", "taxInr", "totalInr", "lineCount", "status", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with status tracking, payment reservation status, and invoice summary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "subtotalInr": { "type": "number" },
+        "taxInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "itemCount": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["placed", "confirmed", "in_production", "dispatched", "delivered", "cancelled", "return_requested", "refunded"]
+        },
+        "paymentStatus": { "type": "string", "enum": ["pending", "reserved", "paid", "refunded"] },
+        "shippingCity": { "type": "string", "maxLength": 100 },
+        "trackingRef": { "type": "string", "maxLength": 80 },
+        "estimatedDelivery": { "type": "string", "maxLength": 60 },
+        "delayed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "orderNumber", "subtotalInr", "taxInr", "totalInr", "itemCount", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "OrderLineItem": {
+      "title": "OrderLineItem",
+      "description": "Line item stored inside an order subcollection.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sku": { "type": "string", "maxLength": 40 },
+        "qty": { "type": "number" },
+        "unitPriceInr": { "type": "number" },
+        "color": { "type": "string", "maxLength": 40 },
+        "material": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["productId", "name", "qty", "unitPriceInr"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Returns, refunds, warranties, damaged-item complaints, and human designer handoff requests.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["return", "refund", "warranty", "damage", "designer_handoff", "support"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "in_review", "approved", "resolved", "closed"] },
+        "resolutionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryLog": {
+      "title": "InventoryLog",
+      "description": "Internal warehouse stock adjustment ledger. Restricted to internal operations roles.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "delta": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sku", "delta", "reason", "actorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Admin role grant marker documents."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User display identity and immutable server-controlled RBAC role."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateContact" },
+      "description": "Split PII subcollection (email, phone, address) isolated to owner or admin."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Customer-facing product catalog without confidential costs or margins."
+    },
+    "/vendorCosts/{productId}": {
+      "schema": { "$ref": "#/entities/VendorCost" },
+      "description": "Confidential supplier pricing and margins restricted to admin, procurement, finance, or assigned vendor."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/DesignProject" },
+      "description": "Customer design projects."
+    },
+    "/projects/{projectId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageRecord" },
+      "description": "Persistent project-aware chat transcript."
+    },
+    "/carts/{uid}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Per-user cart summary."
+    },
+    "/carts/{uid}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderLineItem" },
+      "description": "Per-user cart line items."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "Project/cart quotations."
+    },
+    "/quotes/{quoteId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderLineItem" },
+      "description": "Quotation line items."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Orders, payments, tracking, and invoice metadata."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderLineItem" },
+      "description": "Order line items."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Returns, refunds, warranty claims, damage reports, and designer handoffs."
+    },
+    "/inventoryLogs/{logId}": {
+      "schema": { "$ref": "#/entities/InventoryLog" },
+      "description": "Internal warehouse stock movement log."
+    }
+  }
+}

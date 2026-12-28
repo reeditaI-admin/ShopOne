@@ -1,0 +1,6 @@
+{
+  "name": "Interior Studio",
+  "description": "Turn 2D floor plans into editable 3D interiors with Gemini detection, material palettes, wall logs, and CAD/BIM exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
